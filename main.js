@@ -3,22 +3,6 @@ const hasGsap = typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefin
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
-/* ---------- YouTube: miniatura liviana, iframe al hacer clic ---------- */
-document.querySelectorAll('.yt-lite').forEach((el) => {
-  const id = el.dataset.id;
-  const thumb = el.classList.contains('vertical') ? 'oardefault' : 'hqdefault';
-  el.style.backgroundImage = `url(https://i.ytimg.com/vi/${id}/${thumb}.jpg), url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)`;
-  el.addEventListener('click', () => {
-    const iframe = document.createElement('iframe');
-    iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
-    iframe.title = 'Video de YouTube';
-    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-    iframe.allowFullscreen = true;
-    el.appendChild(iframe);
-    el.classList.add('playing');
-  }, { once: true });
-});
-
 /* ---------- Twitch: el reproductor exige el dominio (parent) ---------- */
 (function loadTwitch() {
   const box = document.getElementById('twitch-player');
@@ -137,7 +121,7 @@ if (!hasGsap || reduceMotion) {
   /* ---------- Stats ---------- */
   gsap.from('.stat', {
     y: 80, opacity: 0, rotate: (i) => (i - 1) * 4, duration: 1, ease: 'back.out(1.6)', stagger: 0.12,
-    scrollTrigger: { trigger: '.stats', start: 'top 85%', once: true, onEnter: () => document.querySelectorAll('.stat-num').forEach(countUp) },
+    scrollTrigger: { trigger: '.stats', start: 'top 85%', once: true, onEnter: () => document.querySelectorAll('.stats .stat-num').forEach(countUp) },
   });
 
   /* ---------- Marquees: velocidad según el scroll ---------- */
@@ -187,7 +171,7 @@ if (!hasGsap || reduceMotion) {
       scrollTrigger: { trigger: h, start: 'top 88%', once: true },
     });
   });
-  gsap.utils.toArray('.section-head p, .section-head .tag, .yt-head p, .yt-head .tag, .yt-head .btn').forEach((el) => {
+  gsap.utils.toArray('.section-head p, .section-head .tag, .yt-skills li, .yt-copy .btn').forEach((el) => {
     gsap.from(el, { y: 30, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
   });
 
@@ -197,23 +181,12 @@ if (!hasGsap || reduceMotion) {
   gsap.from('.tt-card.from-left', { xPercent: -30, rotate: -6, opacity: 0, ease: 'power3.out', scrollTrigger: { trigger: '.tt-grid', start: 'top 90%', end: 'top 40%', scrub: 1 } });
   gsap.from('.tt-card.from-right', { xPercent: 30, rotate: 6, opacity: 0, ease: 'power3.out', scrollTrigger: { trigger: '.tt-grid', start: 'top 90%', end: 'top 40%', scrub: 1 } });
 
-  /* ---------- YouTube: scroll horizontal fijado (escritorio) ---------- */
-  mm.add('(min-width: 769px)', () => {
-    const track = document.querySelector('.yt-row');
-    const pin = document.querySelector('.yt-pin');
-    const dist = () => track.scrollWidth - window.innerWidth;
-    const tween = gsap.to(track, {
-      x: () => -Math.max(0, dist()), ease: 'none',
-      scrollTrigger: { trigger: '.yt-section', start: 'top top', end: () => '+=' + Math.max(0, dist()), pin, scrub: 1, invalidateOnRefresh: true },
-    });
-    // Cada video gira un poco mientras pasa
-    gsap.utils.toArray('.yt-lite').forEach((v, i) => {
-      gsap.fromTo(v, { rotate: i % 2 ? 4 : -4, y: i % 2 ? 40 : -40 }, {
-        rotate: 0, y: 0, ease: 'none',
-        scrollTrigger: { trigger: v, containerAnimation: tween, start: 'left right', end: 'center center', scrub: true },
-      });
-    });
-  });
+  /* ---------- YouTube: tarjeta del canal que gira en 3D ---------- */
+  gsap.fromTo('.yt-card',
+    { rotateY: -18, rotateX: 10, y: 80, opacity: 0, transformPerspective: 1200 },
+    { rotateY: 0, rotateX: 0, y: 0, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: '.yt-layout', start: 'top 85%', end: 'top 35%', scrub: 1 } });
+  ScrollTrigger.create({ trigger: '.yt-card', start: 'top 75%', once: true, onEnter: () => document.querySelectorAll('.yt-card .stat-num').forEach(countUp) });
+  gsap.from('.yt-metrics > div', { y: 30, opacity: 0, stagger: 0.12, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: '.yt-metrics', start: 'top 90%', once: true } });
 
   /* ---------- Twitch: pantalla que se levanta en 3D ---------- */
   gsap.fromTo('.twitch-wrap',
